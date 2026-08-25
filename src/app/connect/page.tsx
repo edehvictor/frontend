@@ -1,24 +1,24 @@
-'use client'
+import type { Metadata } from "next";
+import { ConnectPanel } from "./ConnectPanel";
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Connect } from '../../screens/Connect'
-import { useWallet } from '../../wallet/WalletProvider'
+const connectDescription =
+  "Connect GitHub and Stellar accounts to fund issues, claim bounties, and receive MergeFi payouts.";
+
+export const metadata: Metadata = {
+  title: "Connect | MergeFi",
+  description: connectDescription,
+  openGraph: {
+    title: "Connect | MergeFi",
+    description: connectDescription,
+    url: "/connect",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Connect | MergeFi",
+    description: connectDescription,
+  },
+};
 
 export default function ConnectPage() {
-  const router = useRouter()
-  const { connected, connect, connectDemo } = useWallet()
-
-  // Once a wallet is connected (real modal selection or the demo path), move on.
-  useEffect(() => {
-    if (connected) router.push('/deposit')
-  }, [connected, router])
-
-  return (
-    <Connect
-      onWallet={() => void connect()}
-      onNew={() => connectDemo()}
-      onCancel={() => router.push('/explore')}
-    />
-  )
+  return <ConnectPanel />;
 }

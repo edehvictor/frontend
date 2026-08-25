@@ -1,36 +1,23 @@
-import type { MetadataRoute } from 'next'
-import { HB_DATA } from '../data'
+import type { MetadataRoute } from "next";
+import { fetchBounties, fetchReputationHandles } from "@/lib/api";
+import { mockBounties, mockReputationProfiles } from "@/lib/mock-data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://heliobond.vercel.app'
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mergefi.app";
 
-  const staticRoutes = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/explore`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/creator`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
-  ]
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticRoutes = ["", "/issues", "/milestones", "/connect"];
+  const [bounties, reputationHandles] = await Promise.all([
+    fetchBounties(mockBounties),
+    fetchReputationHandles(Object.keys(mockReputationProfiles)),
+  ]);
 
-  const projectRoutes = HB_DATA.projects.map((project) => ({
-    url: `${baseUrl}/project/${project.id}`,
+  const issueRoutes = bounties.map((bounty) => `/issues/${encodeURIComponent(bounty.id)}`);
+  const reputationRoutes = reputationHandles.map(
+    (handle) => `/reputation/${encodeURIComponent(handle)}`,
+  );
+
+  return [...staticRoutes, ...issueRoutes, ...reputationRoutes].map((route) => ({
+    url: `${BASE_URL}${route}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
-  }))
-
-  return [...staticRoutes, ...projectRoutes]
+  }));
 }

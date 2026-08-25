@@ -1,12 +1,14 @@
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mergefi.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
-      userAgent: '*',
-      allow: ['/', '/explore', '/creator', '/project/'],
-      disallow: ['/admin', '/portfolio', '/deposit', '/withdraw'],
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/dashboard/", "/auth/callback"],
     },
-    sitemap: 'https://heliobond.vercel.app/sitemap.xml',
-  }
+    sitemap: `${BASE_URL}/sitemap.xml`,
+  };
 }
